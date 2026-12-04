@@ -37,7 +37,18 @@ node tmp-stats-route.mjs    # /stats parses memory/battery/cpu on a real device
 node tmp-selfheal.cjs       # empty device list recovers without a reload
 node tmp-video-isolation.mjs    # screen bytes only reach subscribed panels
 node tmp-video-e2e.mjs          # late subscriber still gets svideo-init (needs a device)
+node tmp-issue6-tests.mjs       # lifecycle: panelIdle, poll backoff, prune, stats cache
+node tmp-issue6-ui.cjs          # tab-switch log list stays visible; no stats while closed
 ```
+
+- `tmp-issue6-tests.mjs` / `tmp-issue6-ui.cjs` cover issue #6 (0.9.6): device-side
+  streams are now released when the last panel disconnects (`panelIdle`), `adb
+  devices` polling backs off when idle/failing, `/stats` is cached 2 s and not
+  polled with the drawer closed, `pruneLogs` never deletes the part being written,
+  persistence has a `writableLength` backpressure guard, detach reclaims
+  log streams / injector / per-serial maps, the injector's stdin has an async
+  `error` listener (EPIPE used to crash the host), the log list restores its DOM
+  scroll on tab switch, and the screen-wheel throttle is a stable `useRef`.
 
 - `tmp-video-isolation.mjs` / `tmp-video-e2e.mjs` exist because 0.9.5 fixed a
   nasty coupling: H.264 frames (~1.75 MB/s) were broadcast to **every** panel, so a
